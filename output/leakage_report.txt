@@ -1,0 +1,25 @@
+======================================================================
+FEATURE LEAKAGE VERIFICATION REPORT
+======================================================================
+Total features verified: 183
+Target column: arrival_count
+
+FEATURE BREAKDOWN:
+  Autoregressive lags: 123
+  Volatility lags:     48
+  Cyclical features:   10
+  Event features:      2
+  Unknown:             0
+
+LAG STATISTICS (autoregressive + volatility):
+  Minimum lag: 1 hours
+  Maximum lag: 723 hours
+  Mean lag:    265.6 hours
+
+======================================================================
+VERDICT: PASS
+All 183 features verified: NO future data is accessed.
+- All lag features use data from >= 1 hour in the past
+- Cyclical features use only the prediction timestamp
+- Event features use only calendar information (known in advance)
+======================================================================

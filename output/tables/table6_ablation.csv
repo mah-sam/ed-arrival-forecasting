@@ -1,0 +1,21 @@
+Config,Model,N_Features,MAE,RMSE,AUCt
+Full (183 features),Ridge,183,3.753,4.679,3.96
+Full (183 features),LightGBM,183,4.285,5.339,5.111
+Full âˆ’ Cyclical,Ridge,173,3.752,4.676,3.891
+Full âˆ’ Cyclical,LightGBM,173,3.983,4.967,4.451
+Full âˆ’ Event,Ridge,181,3.753,4.679,3.933
+Full âˆ’ Event,LightGBM,181,4.155,5.18,4.81
+Full âˆ’ Volatility,Ridge,135,3.773,4.711,4.073
+Full âˆ’ Volatility,LightGBM,135,4.267,5.326,5.097
+Full âˆ’ Structured Lags (immediate only),Ridge,60,4.706,5.9,5.613
+Full âˆ’ Structured Lags (immediate only),LightGBM,60,5.585,7.037,6.369
+7-day Lag Window,Ridge,91,3.882,4.77,4.08
+7-day Lag Window,LightGBM,91,4.317,5.348,5.157
+14-day Lag Window,Ridge,119,3.823,4.738,4.04
+14-day Lag Window,LightGBM,119,4.257,5.32,5.136
+Immediate Lags Only (1-3h),Ridge,3,4.768,5.839,5.596
+Immediate Lags Only (1-3h),LightGBM,3,4.948,6.111,5.659
+Immediate + Cyclical + Event,Ridge,15,4.542,5.582,5.343
+Immediate + Cyclical + Event,LightGBM,15,5.136,6.488,6.084
+Top-50 Features (Ridge importance),Ridge,50,3.787,4.71,4.057
+Top-50 Features (Ridge importance),LightGBM,50,4.362,5.463,5.375

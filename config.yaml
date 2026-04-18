@@ -1,0 +1,222 @@
+# ===================================================================
+# REVISION 1 — MASTER CONFIGURATION
+# Self-contained config for all revision experiments.
+# ===================================================================
+
+project:
+  project_name: "ED_Forecasting_Revision1"
+  seed: 42
+
+# -------------------------------------------------------------------
+# 1. PATHS (relative to revision1/code/)
+# -------------------------------------------------------------------
+paths:
+  raw_data_dir: "../../hospital_paper_code/data/raw/"
+  raw_filename: "monthly.csv"
+  processed_data_dir: "data/processed/"
+  processed_filename: "aggregated_data.parquet"
+  outputs_dir: "output/"
+
+# -------------------------------------------------------------------
+# 2. DATA PROCESSING
+# -------------------------------------------------------------------
+data_processing:
+  target_column: "arrival_count"
+  datetime_column: "timestamp"
+  aggregation_period: "1h"
+
+# -------------------------------------------------------------------
+# 3. FEATURE ENGINEERING
+# -------------------------------------------------------------------
+feature_engineering:
+  cyclical_features:
+    enabled: true
+    attributes: ['hour', 'dayofweek', 'month', 'dayofyear', 'weekofyear']
+
+  structured_lags:
+    enabled: true
+    days_back_to_scan: 30
+    hours_window_per_day: 4
+
+  volatility_lags:
+    enabled: true
+    n_diff_lags: 24
+
+  event_features:
+    enabled: true
+    country_code: "SA"
+    weekend_days: [4, 5]
+
+# -------------------------------------------------------------------
+# 4. DATA SPLITTING
+# -------------------------------------------------------------------
+splitting:
+  test_split_date: "2024-11-17"
+
+# -------------------------------------------------------------------
+# 5. MODELS
+# -------------------------------------------------------------------
+models:
+  run_models:
+    - "SeasonalNaive"
+    - "ETS"
+    - "Ridge"
+    - "LightGBM"
+    - "TCN"
+    - "LSTM"
+
+  hpo:
+    enabled: true
+    max_evals: 100
+    tcn_max_evals: 100
+    cv_splits: 3
+    objective_metric: "asymmetric_mse"
+
+    hpo_trial_params:
+      LightGBM:
+        early_stopping_rounds: 50
+      TCN:
+        epochs: 15
+        early_stopping_patience: 5
+      LSTM:
+        epochs: 15
+        early_stopping_patience: 5
+
+  Ridge:
+    search_space:
+      alpha: {dist: "loguniform", low: -4.605, high: 4.605}
+
+  LightGBM:
+    fixed_params:
+      random_state: 42
+      n_jobs: -1
+    search_space:
+      n_estimators: {dist: "quniform", low: 200, high: 3000, q: 100}
+      learning_rate: {dist: "loguniform", low: -5.3, high: -2.3}
+      num_leaves: {dist: "quniform", low: 20, high: 150, q: 5}
+      max_depth: {dist: "quniform", low: 5, high: 20, q: 1}
+      min_child_samples: {dist: "quniform", low: 10, high: 100, q: 5}
+      subsample: {dist: "uniform", low: 0.6, high: 1.0}
+      colsample_bytree: {dist: "uniform", low: 0.4, high: 1.0}
+
+  TCN:
+    architecture:
+      sequence_length: 168
+      post_concat_dense_layers:
+        - {units: 128, activation: "relu"}
+        - {units: 64, activation: "relu"}
+    search_space:
+      nb_filters: {dist: "quniform", low: 16, high: 64, q: 8}
+      kernel_size: {dist: "choice", options: [2, 3, 5, 7]}
+      dilations: {dist: "choice", options: [[1, 2, 4, 8], [1, 2, 4, 8, 16]]}
+      tcn_dropout_rate: {dist: "uniform", low: 0.0, high: 0.4}
+      dense_dropout_rate: {dist: "uniform", low: 0.1, high: 0.5}
+      learning_rate: {dist: "loguniform", low: -7.6, high: -4.6}
+
+  LSTM:
+    architecture:
+      sequence_length: 168
+      post_concat_dense_layers:
+        - {units: 128, activation: "relu"}
+        - {units: 64, activation: "relu"}
+    search_space:
+      lstm_units: {dist: "quniform", low: 16, high: 128, q: 16}
+      num_layers: {dist: "choice", options: [1, 2]}
+      lstm_dropout_rate: {dist: "uniform", low: 0.0, high: 0.4}
+      dense_dropout_rate: {dist: "uniform", low: 0.1, high: 0.5}
+      learning_rate: {dist: "loguniform", low: -7.6, high: -4.6}
+
+  ETS:
+    seasonal_periods: 24
+    trend: "add"
+    seasonal: "add"
+
+# -------------------------------------------------------------------
+# 6. EVALUATION
+# -------------------------------------------------------------------
+evaluation:
+  primary_metric: "AUCt"
+  metrics_to_calculate: ["AUCt", "MAE", "RMSE", "R2", "AsymRMSE"]
+  asymmetric_loss_penalty: 2.0
+
+# -------------------------------------------------------------------
+# 7. FINALIZATION
+# -------------------------------------------------------------------
+finalization:
+  retrain_best_models: true
+  final_training_params:
+    LightGBM:
+      n_estimators: 4000
+      early_stopping_rounds: 100
+    TCN:
+      epochs: 50
+      batch_size: 128
+      early_stopping_patience: 10
+    LSTM:
+      epochs: 50
+      batch_size: 128
+      early_stopping_patience: 10
+
+# -------------------------------------------------------------------
+# 8. SENSITIVITY ANALYSIS
+# -------------------------------------------------------------------
+sensitivity:
+  penalty_values: [1.0, 1.5, 2.0, 2.5, 3.0]
+  retrain_models: ["Ridge", "LightGBM"]
+
+# -------------------------------------------------------------------
+# 9. ABLATION STUDY
+# -------------------------------------------------------------------
+ablation:
+  models: ["Ridge", "LightGBM"]
+  configs:
+    - name: "Full (183 features)"
+      enabled_groups: ["cyclical", "event", "structured_lags", "volatility"]
+      lag_days: 30
+    - name: "Full − Cyclical"
+      enabled_groups: ["event", "structured_lags", "volatility"]
+      lag_days: 30
+    - name: "Full − Event"
+      enabled_groups: ["cyclical", "structured_lags", "volatility"]
+      lag_days: 30
+    - name: "Full − Volatility"
+      enabled_groups: ["cyclical", "event", "structured_lags"]
+      lag_days: 30
+    - name: "Full − Structured Lags (immediate only)"
+      enabled_groups: ["cyclical", "event", "volatility"]
+      lag_days: 0
+    - name: "7-day Lag Window"
+      enabled_groups: ["cyclical", "event", "structured_lags", "volatility"]
+      lag_days: 7
+    - name: "14-day Lag Window"
+      enabled_groups: ["cyclical", "event", "structured_lags", "volatility"]
+      lag_days: 14
+    - name: "Immediate Lags Only (1-3h)"
+      enabled_groups: ["immediate_lags_only"]
+      lag_days: 0
+    - name: "Immediate + Cyclical + Event"
+      enabled_groups: ["cyclical", "event", "immediate_lags_only"]
+      lag_days: 0
+    - name: "Top-50 Features (Ridge importance)"
+      enabled_groups: ["cyclical", "event", "structured_lags", "volatility"]
+      lag_days: 30
+      top_k_features: 50
+
+# -------------------------------------------------------------------
+# 10. EXPANDING WINDOW
+# -------------------------------------------------------------------
+expanding_window:
+  models: ["Ridge", "LightGBM"]
+  windows:
+    - {train_end: "2024-09-01", test_end: "2024-10-01", label: "Train Jan-Aug, Test Sep"}
+    - {train_end: "2024-10-01", test_end: "2024-11-01", label: "Train Jan-Sep, Test Oct"}
+    - {train_end: "2024-11-01", test_end: "2024-12-01", label: "Train Jan-Oct, Test Nov"}
+
+# -------------------------------------------------------------------
+# 11. PREDICTION INTERVALS
+# -------------------------------------------------------------------
+prediction_intervals:
+  model: "Ridge"
+  calibration_days: 14
+  confidence_levels: [0.90, 0.95]
+  bootstrap_samples: 1000

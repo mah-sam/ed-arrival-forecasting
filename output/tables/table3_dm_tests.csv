@@ -1,0 +1,16 @@
+Model_1,Model_2,DM_Statistic,DM_p_value,DM_Significant,Better_Model
+SeasonalNaive,ETS,3.528,0.000419,True,ETS
+SeasonalNaive,Ridge,5.77,7.92e-09,True,Ridge
+SeasonalNaive,LightGBM,4.731,2.24e-06,True,LightGBM
+SeasonalNaive,TCN,5.555,2.77e-08,True,TCN
+SeasonalNaive,LSTM,5.551,2.85e-08,True,LSTM
+ETS,Ridge,4.324,1.53e-05,True,Ridge
+ETS,LightGBM,3.781,0.000156,True,LightGBM
+ETS,TCN,3.265,0.0011,True,TCN
+ETS,LSTM,4.37,1.24e-05,True,LSTM
+Ridge,LightGBM,-2.195,0.0282,True,Ridge
+Ridge,TCN,-0.305,0.7605,False,Ridge
+Ridge,LSTM,-1.841,0.0656,False,Ridge
+LightGBM,TCN,1.434,0.1515,False,TCN
+LightGBM,LSTM,1.644,0.1002,False,LSTM
+TCN,LSTM,-0.592,0.5538,False,TCN

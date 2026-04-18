@@ -1,0 +1,40 @@
+# ============================================================
+# Data — institutional data, not for public release
+# ============================================================
+data/
+!data/.gitkeep
+
+# Any files with per-timestamp y_true values (leak the dataset)
+output/predictions/
+output/prediction_intervals/intervals.csv
+
+# ============================================================
+# Python environment
+# ============================================================
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ============================================================
+# Logs and temp files
+# ============================================================
+*.log
+logs/
+*.tmp
+*.bak
+
+# ============================================================
+# OS / editor
+# ============================================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

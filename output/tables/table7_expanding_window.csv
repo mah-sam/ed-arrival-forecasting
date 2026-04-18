@@ -1,0 +1,7 @@
+Window,Model,Train_Size,Test_Size,MAE,RMSE,AUCt
+"Train Jan-Aug, Test Sep",Ridge,5133,720,3.462,4.365,3.64
+"Train Jan-Aug, Test Sep",LightGBM,5133,720,3.474,4.453,3.867
+"Train Jan-Sep, Test Oct",Ridge,5853,744,3.318,4.171,3.421
+"Train Jan-Sep, Test Oct",LightGBM,5853,744,3.31,4.16,3.607
+"Train Jan-Oct, Test Nov",Ridge,6597,720,3.787,4.673,3.88
+"Train Jan-Oct, Test Nov",LightGBM,6597,720,4.165,5.208,4.774

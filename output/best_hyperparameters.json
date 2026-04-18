@@ -1,0 +1,44 @@
+{
+  "SeasonalNaive": {
+    "seasonal_period": 168
+  },
+  "ETS": {
+    "trend": "add",
+    "seasonal": "add",
+    "seasonal_periods": 24,
+    "aic": 22574.201926952115
+  },
+  "Ridge": {
+    "alpha": 99.59064299138646
+  },
+  "LightGBM": {
+    "colsample_bytree": 0.48682427637896186,
+    "learning_rate": 0.06701986923445796,
+    "max_depth": 8,
+    "min_child_samples": 95,
+    "n_estimators": 2100,
+    "num_leaves": 105,
+    "subsample": 0.8646445101246193
+  },
+  "TCN": {
+    "dense_dropout_rate": 0.1464327591579738,
+    "dilations": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "kernel_size": 2,
+    "learning_rate": 0.002403127282909436,
+    "nb_filters": 16,
+    "tcn_dropout_rate": 0.26483707482749375
+  },
+  "LSTM": {
+    "dense_dropout_rate": 0.1256006497027745,
+    "learning_rate": 0.006312668891325695,
+    "lstm_dropout_rate": 0.3411333887240795,
+    "lstm_units": 48,
+    "num_layers": 1
+  }
+}
