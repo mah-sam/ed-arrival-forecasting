@@ -93,7 +93,7 @@ Per-row prediction files (`output/predictions/`) and the raw-resolution conforma
 If you use this code, please cite the manuscript:
 
 ```
-Alenezi, A., Sameh, M., Aljohani, M., & Alharbi, H. (2025).
+Alenezi, A., Sameh, M., Aljohani, M., & Alharbi, H. (2026).
 Predicting Emergency Department Patient Arrivals at Hospitals Using Machine Learning Techniques.
 ```
 
